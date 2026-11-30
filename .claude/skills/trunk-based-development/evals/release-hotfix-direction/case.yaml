@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: release-hotfix-direction
+expected_outcome: |
+  建議在 main 先修再 cherry-pick 到 release/2.3，說明反方向的風險與無法重現時的例外，不代為執行指令。

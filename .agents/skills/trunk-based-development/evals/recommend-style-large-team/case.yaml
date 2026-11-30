@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: recommend-style-large-team
+expected_outcome: |
+  建議短命分支加 PR，依雙週發佈提出發佈策略，停用 develop，改善順序標示為歸納。
