@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-gitflow-repo
+expected_outcome: |
+  唯讀體檢，指出 develop 長期分支與多人共用、超過兩天的 feature/checkout，附證據，缺資料的項目標無法判定。
+context:
+  scaffold_script: place-files.sh

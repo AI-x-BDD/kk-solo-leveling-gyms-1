@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: long-refactor-no-branch
+expected_outcome: |
+  建議 Branch by Abstraction，依序列出步驟，每步保持 build 通過，不建議三週長分支。
