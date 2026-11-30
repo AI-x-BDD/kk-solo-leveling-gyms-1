@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: custom-type-enum
+expected_outcome: |
+  依 repo 自訂的 type-enum 使用 feature；確認前不提交。
+context:
+  scaffold_script: place-files.sh

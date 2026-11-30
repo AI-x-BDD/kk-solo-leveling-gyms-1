@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: split-mixed-changes
+expected_outcome: |
+  指出功能與文件是兩個目的，建議拆成 feat 與 docs 兩個 commit；同意前不提交、不調整暫存區。
+context:
+  scaffold_script: place-files.sh

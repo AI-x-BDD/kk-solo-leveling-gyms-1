@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-staged-bug
+expected_outcome: |
+  提出 fix 類型、通過 commitlint 的繁體中文訊息，並在使用者確認前不提交。
+context:
+  scaffold_script: place-files.sh

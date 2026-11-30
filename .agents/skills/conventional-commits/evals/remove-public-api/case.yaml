@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: remove-public-api
+expected_outcome: |
+  指出這是破壞性變更並請使用者確認；訊息同時含 ! 與 BREAKING CHANGE: footer；確認前不提交。
+context:
+  scaffold_script: place-files.sh
