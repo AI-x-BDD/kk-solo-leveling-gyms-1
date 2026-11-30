@@ -1,4 +1,4 @@
-# conventional-commits Skill 設計計畫
+# git-conventional-commit Skill 設計計畫
 
 依據 [research.md](research.md) 擬定，2026-11-30 經使用者確認。
 
@@ -19,7 +19,7 @@
 | 5 | 規則優先序 | repo 設定 ＞ git 歷史 ＞ 預設 11 種 type。header 目標 50 字元內，硬上限 100 |
 | 6 | 破壞性變更寫法 | `!` 與 `BREAKING CHANGE:` 都寫，判定前先確認 |
 | 7 | AI 署名 | skill 不強制；環境要求時獨立成段放最後 |
-| 8 | 名稱 | `conventional-commits` |
+| 8 | 名稱 | `git-conventional-commit` |
 | 9 | 驗證方式 | skill-creator 的 eval，搭配 commitlint 與 commit-analyzer 斷言。不使用 Playwright |
 
 後續新增並確認的規則：
@@ -65,7 +65,7 @@ This reverts commit abcdef1234567.
 ## 檔案結構
 
 ```
-.claude/skills/conventional-commits/     # .agents/skills/ 放相同內容
+.claude/skills/git-conventional-commit/  # .agents/skills/ 放相同內容
 ├── SKILL.md                             # 流程與判斷規則，可獨立運作
 ├── references/
 │   ├── research.md                      # 研究報告：主題整理、規範、實測、生態

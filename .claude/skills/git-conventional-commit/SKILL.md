@@ -1,5 +1,5 @@
 ---
-name: conventional-commits
+name: git-conventional-commit
 description: 依 Conventional Commits（慣例式提交）分析 git 變更、建議拆分、撰寫並檢查繁體中文 commit 訊息，經使用者確認後提交。使用者說「幫我 commit」、「提交這次變更」、「寫 commit 訊息」、「檢查這個 commit 格式」，或提到 commitlint 失敗、semantic-release 沒有發版、BREAKING CHANGE、revert 訊息時，即使沒有提到 Conventional Commits 也應使用本 skill。不處理 push、開 PR、husky 或 CI 設定、改寫 git 歷史。
 ---
 
