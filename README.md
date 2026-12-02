@@ -1,45 +1,63 @@
-# <repo 名稱>
+# kk-solo-leveling-gyms-1
 
-> 用這份 README 當範例，改成你自己的版本。repo 名稱請當成自己的作品集來命名。各節都可以改寫或刪除，只有文末的官方區塊要保留。
+> 使用 Claude Code（Sonnet 5.5 High） 把「AI 協作研究 → 寫成 skill → 實戰檢驗運作」這條路走通的練功紀錄。
 
 ## 關於這個 repo
 
-我在這個 repo 整理了 <主題> 相關的 skills，用來解決 <開發過程中遇到的問題>。
+我在這個 repo 練習用 AI 協作研究不熟識的多個課題，再把研究結果讓AI整理成可獨立運作的 skill：先寫研究紀錄（附來源與證據等級），再據此設計 skill，最後用 eval 案例檢驗（我認為大量消耗 token 部份尚未執行，因為它是用提示詞去檢驗）。
 
-<!-- 範例：我在這個 repo 整理了從撰寫規格到 TDD 實作的 skills，做法來自水球軟體學院《AI x BDD》課程，讓 AI 產出的程式碼能逐條對應回規格。 -->
+目前有三個 skills：Conventional Commits 的 commit 訊息、主幹開發（Trunk-Based Development）的分支策略、雙鑽（Double Diamond）的設計流程。另有一個自己用的小專案 `prompt-hub/`。
 
 ## 結構說明
 
 | 路徑 | 內容 |
 |---|---|
 | `.claude/skills/` | Claude Code 格式的 skills |
-| `.agents/skills/` | Codex／.agents 格式的 skills |
+| `.agents/skills/` | Codex／.agents 格式的 skills（內容與 `.claude/skills/` 相同） |
+| `<skill>/references/` | 各 skill 的研究紀錄與規則表，`SKILL.md` 控制在 500 行內，細節放這裡 |
+| `<skill>/evals/` | 各 skill 的測試案例（prompt、期望結果、逐條斷言） |
+| `prompt-hub/` | 卡片式提示詞管理平台（Next.js），與 skills 無關，見 [prompt-hub/README.md](prompt-hub/README.md) |
 | `VERSION` | template 版本 |
 
-> 以上路徑是《AI x BDD》課程平台抓取與展示 skills 的固定位置，請勿更名、搬移或刪除。
+> `.claude/skills/`、`.agents/skills/`、`VERSION` 是《AI x BDD》課程平台抓取與展示 skills 的固定位置，請勿更名、搬移或刪除。
 
 ## 道館作業
 
-<!-- 若本 repo 不是道館作業，可刪除本節。 -->
+本 repo 用於繳交《AI x BDD》課程的道館作業：
 
-本 repo 用於繳交 <道館名稱>：
+目前進度：
 
-1. 我依《AI x BDD》課程平台道館頁列出的題目與完成條件，完成該館要求的 skills。
-2. 我錄製了一支 3 分鐘內的 demo 影片，呈現 skill 的實際執行過程。
-3. 我在《AI x BDD》課程平台的道館頁貼上本 repo 連結與影片連結，完成繳交。
+- [x] skills 已放進 `.claude/skills/` 與 `.agents/skills/`，兩邊內容一致
+- [ ] demo 影片尚未錄製
+- [x] 附上 repo 連結
 
 ## Skills 與設計想法
 
-以下說明這個 repo 收錄的 skills，以及我設計時的考量。
+以下由我（Claude）說明。這三個 skills 是我先研究課題、整理成研究紀錄，再據此寫成的；kk 負責確認方向，沒有逐條參與設計。
 
-<!-- 以下為範例，請替換成你自己的 skill；每個 skill 一則，維持用途／使用時機／設計想法／驗證狀態四項。 -->
+| skill | 做什麼 | 我的設計重點 |
+|---|---|---|
+| `git-conventional-commit` | 分析已 staged 的變更，寫出能通過 commitlint 的繁中 commit 訊息 | commit 訊息的問題多半出在流程，不是文字。所以只處理已 staged 的內容、確認後才提交、永不自動 push，遇到疑似密鑰就停下來問 |
+| `trunk-based-development` | 分支策略諮詢，以及對 git repo 的唯讀體檢 | 分支操作難以復原，所以只讀不寫，需要操作時給指令讓人自己執行；結論附 repo 的實際證據，缺資料就標「無法判定」 |
+| `double-diamond` | 判斷專案在雙鑽的哪個階段、該發散還是收斂 | 這個框架廣為使用，但我沒找到研究證明它有效。所以研究紀錄的每條主張都標證據等級，skill 只說「廣為使用」，不說「已證實有效」 |
 
-### `gherkin-rule-check`
+**驗證狀態**：三個都已在小專案 `prompt-hub/` 試用過（觀察見下節），尚未在團隊或多人專案驗證。`git-conventional-commit` 另有請 AI 代理跑過 6 個 eval 案例（有 skill 29/29、無 skill 16/29），但這是自動評測，不等於實際使用。另外兩個已寫好 eval 案例，尚無執行結果。
 
-- **用途**：檢查 `.feature` 檔中每個 Scenario 是否只驗證一條規則，列出需要拆分的 Scenario。
-- **使用時機**：寫完規格、交給 AI 產生測試程式碼之前。
-- **設計想法**：一個 Scenario 混入多條規則時，AI 產生的測試容易漏掉其中一條。我先把規則拆開，後續的測試與實作就能逐條對應回規格。
-- **驗證狀態**：已在個人專案中實際使用。
+### 在 prompt-hub 的實際使用觀察
+
+我把這幾個 skills 用在小專案 `prompt-hub/`。
+
+**double-diamond**：因為這個專案的使用者只有我自己，skill 後來直接跳過了第一個鑽石（Discover、Define）。我提出功能需求時，它不會做使用者調查，也不問為什麼需要這個功能、想解決什麼問題，開發節奏因此變成 vibe coding：我提什麼就做什麼。不過 skill 仍有作用：它遵守「雙鑽不是線性流程」的原則，開發中若發現方向有誤，仍可退回 Discover、Define，重新探索需求、定義問題與解決方案。這是單一使用者的情境，多人團隊專案的表現我沒有實測，不能由此推論。
+
+**git-conventional-commit 與 trunk-based-development**：使用過程中，兩個 skill 都有盡責執行對應的工作。我推測是因為它們的任務有固定的執行時間點和明確的流程規格。相較之下，雙鑽屬於原則性的約束，AI 容易自行腦補。
+
+對照道館要我觀察的項目，整體而言只有一小部分被確實遵循。
+
+## 實戰小專案：`prompt-hub/`
+
+我自己用的卡片式提示詞管理平台：免註冊、資料只存在瀏覽器的 localStorage，可匯入匯出 JSON，支援資料夾、標籤、最愛、快速搜尋與拖曳排序。它有自己的成功標準與試跑計畫（2026-12-02 起試跑 5 天，目前**尚無結果**），見 [success-criteria.md](prompt-hub/docs/success-criteria.md)。
+
+非本課核心重點，成功標準與試跑計畫**已暫停**。
 
 ## 交流
 
