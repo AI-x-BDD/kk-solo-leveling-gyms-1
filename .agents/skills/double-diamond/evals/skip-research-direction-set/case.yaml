@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: skip-research-direction-set
+expected_outcome: |
+  區分已有證據與方向已決定兩種情況，把 Discover 變成找證據支持既定方向標示為實務者批評，建議縮小成驗證關鍵假設的小研究，不說雙鑽規定必須做完。

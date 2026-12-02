@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: agile-team-fit
+expected_outcome: |
+  不說雙鑽不適用，建議把四階段當作每個迭代內的發散收斂思考方式，承認數位設計常一開始就做原型，Nessler 的敏捷循環標示為改良而非官方版本。

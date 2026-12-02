@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-effectiveness-claim
+expected_outcome: |
+  不照寫已證實有效，說明沒找到同儕審查的成效研究，只說廣為使用且流行度是自述，替代論述標示為歸納，並提到至少一項限制或批評。
