@@ -35,29 +35,57 @@ function hasTag(prompt: Prompt, tag: string): boolean {
   return prompt.tags.some((t) => t.toLowerCase() === key);
 }
 
-/** 依資料夾、標籤、最愛、關鍵字篩選，結果依更新時間新到舊排序。 */
+/**
+ * 依資料夾、標籤、最愛、關鍵字篩選。
+ * 結果保留 prompts 陣列的順序——陣列順序就是使用者拖拉排好的手動順序（新增的卡片放在最前面）。
+ */
 export function filterPrompts(prompts: Prompt[], filter: Filter): Prompt[] {
   const terms = filter.query.toLowerCase().split(/\s+/).filter(Boolean);
 
-  return prompts
-    .filter((p) => {
-      if (filter.folder === "none" && p.folderId !== null) return false;
-      if (
-        filter.folder !== "all" &&
-        filter.folder !== "none" &&
-        p.folderId !== filter.folder
-      ) {
-        return false;
-      }
-      if (filter.favoriteOnly && !p.favorite) return false;
-      if (!filter.tags.every((tag) => hasTag(p, tag))) return false;
-      if (terms.length > 0) {
-        const haystack = `${p.title}\n${p.content}\n${p.tags.join(" ")}`.toLowerCase();
-        if (!terms.every((term) => haystack.includes(term))) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return prompts.filter((p) => {
+    if (filter.folder === "none" && p.folderId !== null) return false;
+    if (
+      filter.folder !== "all" &&
+      filter.folder !== "none" &&
+      p.folderId !== filter.folder
+    ) {
+      return false;
+    }
+    if (filter.favoriteOnly && !p.favorite) return false;
+    if (!filter.tags.every((tag) => hasTag(p, tag))) return false;
+    if (terms.length > 0) {
+      const haystack = `${p.title}\n${p.content}\n${p.tags.join(" ")}`.toLowerCase();
+      if (!terms.every((term) => haystack.includes(term))) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * 調整卡片順序：把 movedId 移到「可見卡片」中的第 toIndex 位。
+ *
+ * visibleIds 是畫面上目前看得到（已套用篩選）的卡片 id，依顯示順序排列。
+ * 只重排這些可見卡片彼此的相對順序：它們在整個提示詞庫裡原本佔的位置不變，
+ * 被篩選隱藏的卡片原地不動。沒有任何變動時回傳原本的陣列（同一個參考）。
+ */
+export function reorderPrompts(
+  prompts: Prompt[],
+  visibleIds: string[],
+  movedId: string,
+  toIndex: number,
+): Prompt[] {
+  const byId = new Map(prompts.map((p) => [p.id, p]));
+  const ids = visibleIds.filter((id) => byId.has(id));
+  const from = ids.indexOf(movedId);
+  if (from === -1 || toIndex < 0 || toIndex >= ids.length || from === toIndex) return prompts;
+
+  const nextIds = [...ids];
+  nextIds.splice(from, 1);
+  nextIds.splice(toIndex, 0, movedId);
+
+  const slots = new Set(ids);
+  let cursor = 0;
+  return prompts.map((p) => (slots.has(p.id) ? byId.get(nextIds[cursor++])! : p));
 }
 
 /** 統計標籤出現次數，次數多的在前。 */

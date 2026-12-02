@@ -4,6 +4,7 @@ import {
   dedupeTags,
   mergeLibraries,
   parseLibrary,
+  reorderPrompts,
   type ConflictStrategy,
   type MergeSummary,
 } from "./library";
@@ -122,7 +123,18 @@ export function deletePrompt(id: string): boolean {
   return commit({ ...lib, prompts: lib.prompts.filter((p) => p.id !== id) });
 }
 
-/** 切換最愛不更新 updatedAt，避免打亂「最近更新」排序。 */
+/**
+ * 調整卡片順序（見 reorderPrompts）。不更新 updatedAt：順序不是內容變更，
+ * 也不該讓匯入合併時把它當成「較新的版本」。
+ */
+export function movePrompt(visibleIds: string[], id: string, toIndex: number): boolean {
+  const lib = getSnapshot();
+  const prompts = reorderPrompts(lib.prompts, visibleIds, id, toIndex);
+  if (prompts === lib.prompts) return true;
+  return commit({ ...lib, prompts });
+}
+
+/** 切換最愛不更新 updatedAt（與調整順序同理：不是內容變更）。 */
 export function toggleFavorite(id: string): boolean {
   const lib = getSnapshot();
   return commit({
