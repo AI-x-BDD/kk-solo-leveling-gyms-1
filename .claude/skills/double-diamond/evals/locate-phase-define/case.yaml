@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: locate-phase-define
+expected_outcome: |
+  判斷為 Define（收斂）階段，建議先收斂出共享的問題陳述再畫介面，只挑 2–3 個方法，說明階段界線是示意，不建立或修改任何檔案。

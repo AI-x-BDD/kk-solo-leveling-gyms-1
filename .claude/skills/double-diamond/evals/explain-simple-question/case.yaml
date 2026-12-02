@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: explain-simple-question
+expected_outcome: |
+  簡短回答雙鑽是什麼，包含兩個菱形、先發散再收斂與四階段名稱，說明不是線性流程，不啟動完整體檢也不逐項盤問專案資訊。

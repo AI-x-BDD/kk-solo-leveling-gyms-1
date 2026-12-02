@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: origin-dispute
+expected_outcome: |
+  不給單一定論，說明 Design Council 自述與獨立評論者說法不同，列出 2003、2004、2005 並存的年份，其他起源說法標示為爭議而非事實。
