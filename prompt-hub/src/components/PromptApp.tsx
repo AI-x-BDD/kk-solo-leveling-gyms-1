@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { copyText } from "@/lib/clipboard";
-import { collectTags, filterPrompts, parseLibrary, serializeLibrary } from "@/lib/library";
+import {
+  collectTags,
+  filterPrompts,
+  mergeLibraries,
+  parseLibrary,
+  serializeLibrary,
+  type ConflictStrategy,
+} from "@/lib/library";
 import { SAMPLE_LIBRARY } from "@/lib/samples";
 import { getLibrary, importLibrary, toggleFavorite, useHydrated, useLibrary } from "@/lib/store";
 import { EMPTY_FILTER, type Filter, type FolderFilter, type Prompt } from "@/lib/types";
@@ -96,8 +103,25 @@ export function PromptApp() {
         notify(`匯入失敗：${result.error}`);
         return;
       }
-      const { added, updated, skipped } = importLibrary(result.library);
-      notify(`匯入完成：新增 ${added}、更新 ${updated}、略過 ${skipped}`);
+      // 先試算：同 id、更新時間相同但內容不同（常見於手動編輯 JSON），讓使用者決定覆蓋或保留
+      const { conflicts } = mergeLibraries(getLibrary(), result.library).summary;
+      let strategy: ConflictStrategy = "keep";
+      if (conflicts.length > 0) {
+        const shown = conflicts.slice(0, 5).map((t) => `・${t}`).join("\n");
+        const more = conflicts.length > 5 ? `\n…還有 ${conflicts.length - 5} 筆` : "";
+        const overwrite = window.confirm(
+          `有 ${conflicts.length} 筆提示詞與現有資料的「更新時間相同，但內容不同」（可能是你手動編輯過匯出的 JSON）：\n\n${shown}${more}\n\n` +
+            "按「確定」：這幾筆以匯入檔的內容覆蓋。\n" +
+            "按「取消」：這幾筆保留現有內容（其餘仍照常匯入）。",
+        );
+        if (overwrite) strategy = "overwrite";
+      }
+      const { added, updated, skipped } = importLibrary(result.library, strategy);
+      const kept = strategy === "keep" ? conflicts.length : 0;
+      notify(
+        `匯入完成：新增 ${added}、更新 ${updated}、略過 ${skipped}` +
+          (kept > 0 ? `（其中 ${kept} 筆內容不同，已保留現有內容）` : ""),
+      );
     } catch {
       notify("匯入失敗：檔案不是有效的 JSON");
     }

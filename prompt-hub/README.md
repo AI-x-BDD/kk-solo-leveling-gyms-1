@@ -9,7 +9,7 @@
 - 標籤篩選（多選為 AND）
 - 最愛標記與「只看最愛」
 - `Ctrl/⌘ + F`（或 `Ctrl/⌘ + K`）快速搜尋：比對標題、內容、標籤，可再依標籤、最愛過濾，Enter 複製
-- 匯入／匯出通用 JSON 格式（匯入採合併：同 id 取較新版本，不刪除現有資料）
+- 匯入／匯出通用 JSON 格式（匯入採合併：同 id 取較新版本，不刪除現有資料；更新時間相同但內容不同時，會先詢問要覆蓋或保留）
 - SEO：metadata、canonical、Open Graph、`robots.txt`、`sitemap.xml`、JSON-LD（WebApplication、FAQPage、TechArticle）、使用說明頁
 
 ## 開發

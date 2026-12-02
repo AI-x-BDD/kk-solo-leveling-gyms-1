@@ -142,12 +142,39 @@ export function parseLibrary(raw: unknown): ParseResult {
   };
 }
 
-export type MergeSummary = { added: number; updated: number; skipped: number };
+export type MergeSummary = {
+  added: number;
+  updated: number;
+  skipped: number;
+  /**
+   * 同 id、更新時間相同但內容不同的提示詞標題（例如手動編輯過匯出的 JSON，沒有同步更新 updatedAt）。
+   * 這些會依 strategy 覆蓋（算入 updated）或保留現有內容（算入 skipped）。
+   */
+  conflicts: string[];
+};
 
-/** 合併匯入資料：同 id 取較新的版本，其餘新增；不會刪除現有資料。 */
+/** 遇到衝突時：keep＝保留現有內容、overwrite＝以匯入檔為準。 */
+export type ConflictStrategy = "keep" | "overwrite";
+
+function samePromptContent(a: Prompt, b: Prompt): boolean {
+  return (
+    a.title === b.title &&
+    a.content === b.content &&
+    a.folderId === b.folderId &&
+    a.favorite === b.favorite &&
+    a.tags.length === b.tags.length &&
+    a.tags.every((t, i) => t === b.tags[i])
+  );
+}
+
+/**
+ * 合併匯入資料：同 id 取較新的版本，其餘新增；不會刪除現有資料。
+ * 更新時間相同但內容不同時視為衝突，依 strategy 處理（預設保留現有內容）。
+ */
 export function mergeLibraries(
   current: Library,
   incoming: Library,
+  strategy: ConflictStrategy = "keep",
 ): { library: Library; summary: MergeSummary } {
   const folders = [...current.folders];
   const knownFolders = new Set(folders.map((f) => f.id));
@@ -159,15 +186,27 @@ export function mergeLibraries(
   }
 
   const byId = new Map(current.prompts.map((p) => [p.id, p]));
-  const summary: MergeSummary = { added: 0, updated: 0, skipped: 0 };
+  const summary: MergeSummary = { added: 0, updated: 0, skipped: 0, conflicts: [] };
   for (const p of incoming.prompts) {
     const existing = byId.get(p.id);
     if (!existing) {
       byId.set(p.id, p);
       summary.added += 1;
-    } else if (p.updatedAt > existing.updatedAt) {
+      continue;
+    }
+    const incomingTime = Date.parse(p.updatedAt);
+    const existingTime = Date.parse(existing.updatedAt);
+    if (incomingTime > existingTime) {
       byId.set(p.id, p);
       summary.updated += 1;
+    } else if (incomingTime === existingTime && !samePromptContent(p, existing)) {
+      summary.conflicts.push(p.title || existing.title || "（未命名）");
+      if (strategy === "overwrite") {
+        byId.set(p.id, p);
+        summary.updated += 1;
+      } else {
+        summary.skipped += 1;
+      }
     } else {
       summary.skipped += 1;
     }

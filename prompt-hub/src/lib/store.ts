@@ -4,6 +4,7 @@ import {
   dedupeTags,
   mergeLibraries,
   parseLibrary,
+  type ConflictStrategy,
   type MergeSummary,
 } from "./library";
 import type { Library, Prompt } from "./types";
@@ -163,8 +164,11 @@ export function deleteFolder(id: string): boolean {
   });
 }
 
-export function importLibrary(incoming: Library): MergeSummary {
-  const { library, summary } = mergeLibraries(getSnapshot(), incoming);
+export function importLibrary(
+  incoming: Library,
+  strategy: ConflictStrategy = "keep",
+): MergeSummary {
+  const { library, summary } = mergeLibraries(getSnapshot(), incoming, strategy);
   commit(library);
   return summary;
 }
