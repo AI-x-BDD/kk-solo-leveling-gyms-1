@@ -23,7 +23,19 @@ npm run lint
 npm run build && npm run start
 ```
 
-部署時設定環境變數 `NEXT_PUBLIC_SITE_URL`（見 `.env.example`），canonical、sitemap 與 Open Graph 會用它組出正式網址。
+## 部署到 Vercel
+
+本專案位於 repo 的 `prompt-hub/` 子資料夾，匯入 Vercel 時：
+
+1. **Add New → Project**，選擇這個 GitHub repo。
+2. **Root Directory** 設為 `prompt-hub`（必填，否則 Vercel 找不到 `package.json`）。
+3. Framework Preset 會自動偵測為 Next.js，Build／Install 指令維持預設。Node 版本由 `package.json` 的 `engines` 鎖定為 22.x。
+4. 網站網址：
+   - 使用 Vercel 預設網域：不用設定，會自動採用 `VERCEL_PROJECT_PRODUCTION_URL`（需保持「Automatically expose System Environment Variables」開啟，預設即開啟）。
+   - 使用自訂網域：在 Project Settings → Environment Variables 新增 `NEXT_PUBLIC_SITE_URL`（例如 `https://prompts.example.com`，結尾不加斜線），然後重新部署。
+5. 預覽部署（非 Production）會自動輸出 `noindex` 與 `Disallow: /`，不會被搜尋引擎收錄。
+
+canonical、sitemap 與 Open Graph 都由上述網址組出。
 
 ## 匯出格式
 
