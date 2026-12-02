@@ -4,21 +4,14 @@ export const SITE_DESCRIPTION =
   "免註冊的提示詞（Prompt）管理工具：用卡片整理、資料夾分類、標籤篩選、最愛標記，Ctrl+F 快速搜尋，資料存在你的瀏覽器並可匯入匯出 JSON。";
 
 function resolveSiteUrl(): string {
-  // 1. 明確指定（自訂網域時使用）
+  // 1. 明確指定（部署時設定成實際網域）
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-  // 2. Vercel 自動提供的正式環境網域（不含協定）
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
-  // 3. 本機開發
+  // 2. 本機開發
   return "http://localhost:3000";
 }
 
 /** 網站正式網址，結尾不加斜線。 */
 export const SITE_URL = resolveSiteUrl().replace(/\/+$/, "");
-
-/** Vercel 的預覽部署：不讓搜尋引擎收錄，避免與正式站內容重複。 */
-export const IS_PREVIEW = process.env.VERCEL_ENV === "preview";
 
 /** 固定日期，避免每次建置都宣稱「剛更新」；內容有實質改版時再手動調整。 */
 export const CONTENT_UPDATED = "2026-12-02";

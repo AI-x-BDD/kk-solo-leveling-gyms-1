@@ -24,38 +24,14 @@ npm run lint
 npm run build && npm run start
 ```
 
-## 部署到 Vercel
-
-採用 **Vercel CLI 從本機部署**，不連結 GitHub repo，因此 push 不會觸發部署。請在 `prompt-hub/` 資料夾內執行以下指令：
-
-```bash
-cd prompt-hub
-
-# 1. 登入（第一次；依畫面網址在瀏覽器授權）
-npx vercel login
-
-# 2. 第一次部署：建立並連結 Vercel 專案
-#    專案的第一次部署會被 Vercel 直接指派為 Production
-npx vercel --yes
-
-# 3. 之後每次更新，部署到正式環境
-npx vercel --prod
-```
-
-- 部署前先確認 `git status` 乾淨並已 commit，避免線上版與 repo 不一致（CLI 上傳的是本機檔案，不是某個 commit）。
-- 專案與資料夾的連結存放在 `prompt-hub/.vercel/`，已被 `.gitignore` 排除。換電腦部署時，需先登入同一個帳號，再執行 `npx vercel link` 重新連結。
-- 不加 `--prod` 的 `npx vercel` 會建立預覽部署；預覽部署的專屬網址預設受 Vercel 的 Deployment Protection 保護（需登入 Vercel 才能開啟）。
-- Node 版本由 `package.json` 的 `engines` 鎖定為 22.x，Framework 會自動偵測為 Next.js，Build／Install 指令維持預設。
-
-### 網站網址
+## 網站網址
 
 canonical、sitemap 與 Open Graph 都由以下網址組出（依序採用）：
 
-1. `NEXT_PUBLIC_SITE_URL`：使用自訂網域時設定（例如 `https://prompts.example.com`，結尾不加斜線）。可在 Vercel 專案的 Settings → Environment Variables 新增，設定後重新部署。
-2. `VERCEL_PROJECT_PRODUCTION_URL`：使用 Vercel 預設網域時不用設定，由 Vercel 自動提供。
-3. `http://localhost:3000`：本機開發。
+1. `NEXT_PUBLIC_SITE_URL`：部署時設定成實際網域（例如 `https://prompts.example.com`，結尾不加斜線）。
+2. `http://localhost:3000`：本機開發。
 
-預覽部署（非 Production）會自動輸出 `noindex` 與 `Disallow: /`，不會被搜尋引擎收錄。
+Node 版本由 `package.json` 的 `engines` 鎖定為 22.x。
 
 ## 匯出格式
 
