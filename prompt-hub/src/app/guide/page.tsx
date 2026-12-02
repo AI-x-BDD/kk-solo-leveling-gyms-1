@@ -74,6 +74,15 @@ export default function GuidePage() {
         </li>
       </ul>
 
+      <h2>調整卡片順序</h2>
+      <p>
+        直接拖曳卡片，放到想要的位置；也可以按卡片右下角的「←」「→」往前或往後移一位（鍵盤、觸控裝置適用）。
+        整個提示詞庫只有一套順序，新增的卡片會放在最前面，編輯卡片不會改變它的位置。
+      </p>
+      <p>
+        套用資料夾、標籤或「只看最愛」時也能調整，只會改變畫面上這些卡片彼此的先後，被隱藏的卡片位置不變。
+      </p>
+
       <h2>快速搜尋（Ctrl + F）</h2>
       <p>
         在頁面任何位置按 <kbd>Ctrl</kbd> + <kbd>F</kbd>（Mac 為 <kbd>⌘</kbd> + <kbd>F</kbd>，
@@ -123,6 +132,10 @@ export default function GuidePage() {
           <tr>
             <td>prompts[].id / title / content</td>
             <td>必填：唯一代號、標題、內容</td>
+          </tr>
+          <tr>
+            <td>prompts 的順序</td>
+            <td>陣列的順序就是卡片的顯示順序（排在前面的先顯示），沒有另外的排序欄位</td>
           </tr>
           <tr>
             <td>prompts[].folderId</td>
