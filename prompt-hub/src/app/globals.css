@@ -428,6 +428,27 @@ button.chip:hover {
   box-shadow: var(--shadow);
 }
 
+.card.sortable {
+  cursor: grab;
+}
+
+.card.dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.card.drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+  background: var(--accent-soft);
+}
+
+.card-move {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .card-head {
   display: flex;
   align-items: flex-start;

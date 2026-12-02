@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { copyText } from "@/lib/clipboard";
 import {
   collectTags,
@@ -11,7 +11,14 @@ import {
   type ConflictStrategy,
 } from "@/lib/library";
 import { SAMPLE_LIBRARY } from "@/lib/samples";
-import { getLibrary, importLibrary, toggleFavorite, useHydrated, useLibrary } from "@/lib/store";
+import {
+  getLibrary,
+  importLibrary,
+  movePrompt,
+  toggleFavorite,
+  useHydrated,
+  useLibrary,
+} from "@/lib/store";
 import { EMPTY_FILTER, type Filter, type FolderFilter, type Prompt } from "@/lib/types";
 import { FolderSidebar } from "./FolderSidebar";
 import { PromptCard } from "./PromptCard";
@@ -30,6 +37,9 @@ export function PromptApp() {
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const focusAfterMove = useRef<{ id: string; direction: "prev" | "next" } | null>(null);
 
   function notify(message: string) {
     setNotice(message);
@@ -76,6 +86,61 @@ export function PromptApp() {
         ? activeTags.filter((t) => t.toLowerCase() !== key)
         : [...activeTags, tag],
     }));
+  }
+
+  const visibleIds = visible.map((p) => p.id);
+
+  // 搬動後 React 會重排 DOM，焦點可能掉到 body；鍵盤使用者要能接著再按。
+  // 搬到頭／尾時該方向的按鈕會停用，改把焦點給另一顆。
+  useEffect(() => {
+    const target = focusAfterMove.current;
+    if (!target) return;
+    focusAfterMove.current = null;
+    const card = document.querySelector(`[data-prompt-id="${CSS.escape(target.id)}"]`);
+    const preferred = card?.querySelector<HTMLButtonElement>(`[data-move="${target.direction}"]`);
+    const other = card?.querySelector<HTMLButtonElement>(
+      `[data-move="${target.direction === "next" ? "prev" : "next"}"]`,
+    );
+    (preferred && !preferred.disabled ? preferred : other)?.focus();
+  });
+
+  function moveTo(id: string, toIndex: number) {
+    const prompt = library.prompts.find((p) => p.id === id);
+    if (!prompt || !movePrompt(visibleIds, id, toIndex)) return;
+    notify(`已將「${prompt.title || "未命名"}」移到第 ${toIndex + 1} 位（共 ${visibleIds.length} 張）`);
+  }
+
+  function onMove(id: string, direction: -1 | 1) {
+    const to = visibleIds.indexOf(id) + direction;
+    if (to < 0 || to >= visibleIds.length) return;
+    focusAfterMove.current = { id, direction: direction === 1 ? "next" : "prev" };
+    moveTo(id, to);
+  }
+
+  function onDragStart(e: DragEvent<HTMLLIElement>, id: string) {
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", id); // Firefox 沒有 setData 就不會開始拖曳
+    setDragId(id);
+  }
+
+  function onDragOver(e: DragEvent<HTMLLIElement>, id: string) {
+    if (!dragId) return; // 不是我們的拖曳（例如拖入檔案）就不接收
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (overId !== id) setOverId(id);
+  }
+
+  function onDrop(e: DragEvent<HTMLLIElement>, id: string) {
+    if (!dragId) return;
+    e.preventDefault();
+    const to = visibleIds.indexOf(id);
+    if (dragId !== id && to !== -1) moveTo(dragId, to);
+    endDrag();
+  }
+
+  function endDrag() {
+    setDragId(null);
+    setOverId(null);
   }
 
   async function onCopy(prompt: Prompt) {
@@ -230,23 +295,40 @@ export function PromptApp() {
           </div>
         ) : (
           <>
-            <p className="muted result-count" aria-live="polite">
-              {filtering ? `符合條件 ${visible.length} 張` : `共 ${visible.length} 張`}
+            <p className="muted result-count">
+              <span aria-live="polite">
+                {filtering ? `符合條件 ${visible.length} 張` : `共 ${visible.length} 張`}
+              </span>
+              {visible.length > 1 && "　·　拖曳卡片，或用卡片上的 ← → 調整順序"}
             </p>
             {visible.length === 0 ? (
               <p className="muted">這個條件下沒有提示詞。</p>
             ) : (
-              <ul className="grid">
-                {visible.map((p) => (
+              <ul
+                className="grid"
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverId(null);
+                }}
+              >
+                {visible.map((p, i) => (
                   <PromptCard
                     key={p.id}
                     prompt={p}
                     folderName={folderName(p.folderId)}
                     activeTags={activeTags}
+                    position={i}
+                    count={visible.length}
+                    dragging={dragId === p.id}
+                    dropTarget={dragId !== null && dragId !== p.id && overId === p.id}
                     onOpen={(id) => setEditor({ id })}
                     onCopy={onCopy}
                     onToggleFavorite={toggleFavorite}
                     onToggleTag={toggleTag}
+                    onMove={onMove}
+                    onDragStart={onDragStart}
+                    onDragOver={onDragOver}
+                    onDrop={onDrop}
+                    onDragEnd={endDrag}
                   />
                 ))}
               </ul>
